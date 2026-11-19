@@ -13,6 +13,7 @@ itk_module(IOScanco
   DEPENDS
     ITKIOImageBase
   TEST_DEPENDS
+    ITKGoogleTest
     ITKTestKernel
     ITKIOMeta
   FACTORY_NAMES

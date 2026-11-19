@@ -115,3 +115,8 @@ itk_add_test(NAME itkScancoImageIOAIM030FloatReadHeader
       0
       "AIMDATA_V030   "
 )
+
+set(IOScancoGTests itkScancoImageIOGTest.cxx)
+CreateGoogleTestDriver(IOScanco "${IOScanco-Test_LIBRARIES}" "${IOScancoGTests}")
+target_compile_definitions(IOScancoGTestDriver PRIVATE
+  "ITK_TEST_OUTPUT_DIR=${ITK_TEST_OUTPUT_DIR}")
