@@ -25,6 +25,7 @@
 #include "itkScancoDataManipulation.h"
 #include "itkScancoImageIO.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <fstream>
@@ -208,7 +209,8 @@ ExpectReadThrows(const std::string & name, const Bytes & bytes)
 Bytes
 MakeAIMV020(int32_t dataType, const int32_t (&dims)[3], const Bytes & data)
 {
-  Bytes bytes(AIMV020PreHeaderSize + AIMV020StructSize, 0);
+  const size_t headerSize = AIMV020PreHeaderSize + AIMV020StructSize;
+  Bytes        bytes(headerSize + data.size(), 0);
   PutInt32(bytes, 0, static_cast<int32_t>(AIMV020PreHeaderSize));
   PutInt32(bytes, AIMV020StructLengthPosition, static_cast<int32_t>(AIMV020StructSize));
   PutInt32(bytes, AIMV020DataLengthPosition, static_cast<int32_t>(data.size()));
@@ -220,14 +222,15 @@ MakeAIMV020(int32_t dataType, const int32_t (&dims)[3], const Bytes & data)
     const float spacing = 1.0f;
     std::memcpy(bytes.data() + structStart + AIMV020ElementSizeOffset + 4 * i, &spacing, sizeof(spacing));
   }
-  bytes.insert(bytes.end(), data.begin(), data.end());
+  std::copy(data.begin(), data.end(), bytes.begin() + headerSize);
   return bytes;
 }
 
 Bytes
 MakeAIMV030(int32_t dataType, const int32_t (&dims)[3], const Bytes & data)
 {
-  Bytes bytes(AIMV030VersionSize + AIMV030PreHeaderSize + AIMV030StructSize, 0);
+  const size_t headerSize = AIMV030VersionSize + AIMV030PreHeaderSize + AIMV030StructSize;
+  Bytes        bytes(headerSize + data.size(), 0);
   std::memcpy(bytes.data(), AIMV030Version, 15);
   PutInt64(bytes, AIMV030VersionSize, static_cast<int64_t>(AIMV030PreHeaderSize));
   PutInt64(bytes, AIMV030StructLengthPosition, static_cast<int64_t>(AIMV030StructSize));
@@ -239,7 +242,7 @@ MakeAIMV030(int32_t dataType, const int32_t (&dims)[3], const Bytes & data)
     PutInt64(bytes, structStart + AIMV030DimensionOffset + 8 * i, dims[i]);
     PutInt64(bytes, structStart + AIMV030ElementSizeOffset + 8 * i, 1000000); // micrometers
   }
-  bytes.insert(bytes.end(), data.begin(), data.end());
+  std::copy(data.begin(), data.end(), bytes.begin() + headerSize);
   return bytes;
 }
 
